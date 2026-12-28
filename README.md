@@ -3,7 +3,7 @@
   <img alt="Mo Amani, held up by a topology-optimised structure drawn as fibres" src="header/header-light.svg" width="100%">
 </picture>
 
-**Postdoc at [TU Delft](https://shapingmatterlab.com). More at [mo-amani.github.io](https://mo-amani.github.io).
+Postdoc at [TU Delft](https://shapingmatterlab.com). More at [mo-amani.github.io](https://mo-amani.github.io).
 
 <sub>The header is a real topology optimisation. My name is the load, and the structure is the stiffest way to balance it on one foot with the material available. Gold fibres are in compression, teal in tension. [See the code](header/make_header.py).</sub>
 
