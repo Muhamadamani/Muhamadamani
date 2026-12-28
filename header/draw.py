@@ -58,19 +58,37 @@ for k, (h, r) in enumerate(zip((19,23,26,27,27,25,22,19,15), (11,9,8,7.8,8.2,9.4
     seg = Polygon([(cx-r*.8,y),(cx+r*.8,y),(cx+r,y+h-2),(cx-r,y+h-2)]).buffer(-1.5).buffer(1.5)
     parts.append(affinity.rotate(seg, .0011*(y-224)*1.1*57.3*.5)); y += h
 body = "".join(f'<path class="b" pathLength="1" style="animation-delay:{.1+k*.09:.2f}s" d="{rings(p)}"/>' for k, p in enumerate(parts))
-films = "".join(f'<path d="{ln(outline(n).exterior)}"/>' for n in ("fore", "hind"))
 T0, DT = 1.0, .62
+
+# flight, as (share of the loop, x, y, bank): hover, dart out of the top, return from below, rest
+LOOP, FLY0, UP, DOWN = 16, 6, .10, .80
+ROUTE = [(0,0,0,0), (.10,0,0,0), (.17,-20,-16,-4), (.28,-95,14,-11), (.40,85,-18,12), (.50,20,26,3), (.60,45,-600,7),
+         (.6001,-45,640,7), (.70,0,-20,-3), (.76,-8,8,2), (.80,0,0,0), (1,0,0,0)]
+def flight():
+    k = "@keyframes fly{" + "".join(f"{100*t:.4g}%{{transform:translate({x}px,{y}px) rotate({a}deg)}}" for t, x, y, a in ROUTE) + "}"
+    n = 2*round((DOWN-UP)*LOOP*4.5/2)*2          # half beats, 4.5 beats per second
+    for name, odd in (("fore", 1), ("hind", 0)):   # the wing pairs beat out of phase
+        k += f"@keyframes {name}{{0%{{transform:none}}"
+        for i in range(n+1):
+            v = 1 if i in (0, n) else (.66 if i % 2 == odd else 1.02)
+            k += f"{100*(UP+(DOWN-UP)*i/n):.2f}%{{transform:scaleX({v})}}"
+        k += "to{transform:none}}"
+    return k
 def make(th):
     c = THEMES[th]; defs = ""
     for k, t in TONE.items():
         stops = "".join(f'<stop offset="{o}" stop-color="{blend(q, c["toward"], t)}"/>' for o, q in zip((0, .25, .5, .76, 1), c["stops"]))
         defs += f'<radialGradient id="{k}" gradientUnits="userSpaceOnUse" cx="600" cy="190" r="575">{stops}</radialGradient>'
-    fr = ""
-    for k, f in enumerate(frames):
-        last = k == len(frames)-1
-        st = f"animation-delay:{T0+k*DT:.2f}s"
-        fr += f'<g class="{"z" if last else "k"}" style="{st}">' + "".join(
-            f'<path fill="url(#{m})" d="{"".join(w[i] for w in f)}"/>' for i, m in enumerate(("soft","mid","stiff"))) + "</g>"
+    wings = ""
+    for w, name in enumerate(("fore", "hind")):
+        fr = ""
+        for k, f in enumerate(frames):
+            fr += f'<g class="{"z" if k == len(frames)-1 else "k"}" style="animation-delay:{T0+k*DT:.2f}s">' + "".join(
+                f'<path fill="url(#{m})" d="{f[w][i]}"/>' for i, m in enumerate(("soft","mid","stiff"))) + "</g>"
+        film = ln(outline(name).exterior)
+        defs += f'<g id="{name}" fill-rule="evenodd"><path class="m" fill="url(#soft)" fill-opacity="{c["film"]}" d="{film}"/>{fr}</g>'
+        u = f'<use href="#{name}"/>'
+        wings += f'<g class="w {name}">{u}<g transform="matrix(-1 0 0 1 {W} 0)">{u}</g></g>'
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">
 <title id="t">Dragonfly</title><desc id="d">A dragonfly whose wing veins are the result of a multimaterial topology optimisation.</desc>
 <style>
@@ -78,12 +96,16 @@ def make(th):
 .z{{animation:z .5s ease-out backwards}}@keyframes z{{from{{opacity:0}}}}
 .b{{stroke-dasharray:1 1;animation:b 1.1s ease-in-out backwards}}@keyframes b{{from{{stroke-dashoffset:1;opacity:0}}1%{{opacity:1}}}}
 .m{{animation:m 9s ease-in-out 5s infinite}}@keyframes m{{0%,to{{fill-opacity:{c["film"]}}}50%{{fill-opacity:{c["film"]*2.2:.2f}}}}}
-@media (prefers-reduced-motion:reduce){{.k,.z,.b,.m{{animation:none}}}}
+{flight()}
+.fly{{transform-origin:600px 240px;animation:fly {LOOP}s cubic-bezier(.45,0,.4,1) {FLY0}s infinite}}
+.w{{transform-origin:600px 0}}
+.fore{{animation:fore {LOOP}s ease-in-out {FLY0}s infinite}}.hind{{animation:hind {LOOP}s ease-in-out {FLY0}s infinite}}
+@media (prefers-reduced-motion:reduce){{.k,.z,.b,.m,.w,.fly{{animation:none}}}}
 </style>
-<defs>{defs}<g id="w" fill-rule="evenodd"><g class="m" fill="url(#soft)" fill-opacity="{c["film"]}">{films}</g>{fr}</g></defs>
-<g transform="translate(0 38) rotate(-6 600 200) translate(600 200) scale(1.0) translate(-600 -200)">
-<use href="#w"/><g transform="matrix(-1 0 0 1 {W} 0)"><use href="#w"/></g>
-<g fill="none" stroke="{c["body"]}" stroke-width="1.7" stroke-linejoin="round">{body}</g></g></svg>'''
+<defs>{defs}</defs>
+<g class="fly"><g transform="translate(0 38) rotate(-6 600 200) translate(600 200) scale(.94) translate(-600 -200)">
+{wings}
+<g fill="none" stroke="{c["body"]}" stroke-width="1.7" stroke-linejoin="round">{body}</g></g></g></svg>'''
 for th in THEMES:
     s = make(th); open(f"header-{th}.svg", "w").write(s)
 print(len(s)//1024, "kB")
