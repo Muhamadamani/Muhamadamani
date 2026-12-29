@@ -1,11 +1,9 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="header/header-dark.svg">
-  <img alt="A dragonfly whose wing veins come from a multimaterial topology optimisation" src="header/header-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="header/silk-dark.svg">
+  <img alt="A sheet of fine lines slowly folding through itself" src="header/silk-light.svg" width="100%">
 </picture>
 
 Computational engineer working on natural fibre composites, topology optimisation and 3D printing, at [TU Delft](https://shapingmatterlab.com) and [SensiWeld](https://sensiweld.com). More on [my website](https://mo-amani.github.io).
-
-<sub>The wings are a real multimaterial topology optimisation: three materials, with the stiffest where the loads are highest. See the code: [optimisation](header/optimise_wing.py), [drawing](header/draw.py).</sub>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="profile-summary-card-output/github_dark/0-profile-details.svg">
