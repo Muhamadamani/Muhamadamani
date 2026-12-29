@@ -19,26 +19,3 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.SUMMARY_CARDS_TOKEN }}
         with:
           USERNAME: ${{ github.repository_owner }}
-
-  contributions:
-    runs-on: ubuntu-latest
-    name: draw contribution plot
-    needs: build
-    if: ${{ !cancelled() }}
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: master
-      - run: python3 header/draw_contributions.py ${{ github.repository_owner }}
-      # Published on its own branch: commits on master would count as contributions
-      # and change the very plot they update.
-      - name: Publish the plot
-        run: |
-          mkdir plot && mv header/contributions-*.svg plot/ && cd plot
-          git init -q -b contribution-plot
-          git config user.name "mo-amani"
-          git config user.email "9119825+mo-amani@users.noreply.github.com"
-          git add . && git commit -qm "Update contribution plot"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" contribution-plot
