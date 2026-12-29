@@ -32,12 +32,13 @@ jobs:
         with:
           ref: master
       - run: python3 header/draw_contributions.py ${{ github.repository_owner }}
-      - name: Commit if the plot changed
+      # Published on its own branch: commits on master would count as contributions
+      # and change the very plot they update.
+      - name: Publish the plot
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add header/contributions-dark.svg header/contributions-light.svg
-          git diff --cached --quiet && exit 0
-          git commit -m "Update contribution plot"
-          git pull --rebase origin master
-          git push origin HEAD:master
+          mkdir plot && mv header/contributions-*.svg plot/ && cd plot
+          git init -q -b contribution-plot
+          git config user.name "mo-amani"
+          git config user.email "9119825+mo-amani@users.noreply.github.com"
+          git add . && git commit -qm "Update contribution plot"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" contribution-plot
